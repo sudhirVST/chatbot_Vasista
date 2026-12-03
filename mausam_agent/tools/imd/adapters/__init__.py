@@ -1,0 +1,1 @@
+"""Concrete IMD source adapters."""

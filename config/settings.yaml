@@ -1,0 +1,38 @@
+models:
+  fast: "gemini-2.5-flash"
+  strong: "gemini-2.5-flash"
+  temperature_reviewer: 0.1
+  temperature_composer: 0.2
+  # thinking_budget: 0 disables chain-of-thought on fast agents (saves ~1-3s per call).
+  # Set to a positive integer (e.g. 1024) to re-enable structured reasoning if needed.
+  thinking_budget: 0
+
+cache:
+  current_weather_ttl_seconds: 1200   # 20 min
+  warnings_ttl_seconds: 600           # 10 min
+  forecast_ttl_seconds: 3600          # 1 hour
+  max_entries: 1000
+
+guardrails:
+  max_input_length: 500
+  max_output_length: 2000
+  rate_limit_requests_per_minute: 30
+  max_revision_loops: 0
+  enable_llm_reviewers: false
+  stale_data_threshold_minutes: 180
+  location_confidence_threshold: 70.0
+  supported_languages:
+    - "en"
+    - "hi"
+    - "te"
+  allowed_url_hosts:
+    - "mausam.imd.gov.in"
+    - "city.imd.gov.in"
+    - "rsmcnewdelhi.imd.gov.in"
+    - "open-meteo.com"
+    - "api.open-meteo.com"
+
+http:
+  timeout_seconds: 10.0
+  max_retries: 3
+  user_agent: "MausamAgent/0.1.0 (https://mausam.imd.gov.in; respectful-weather-bot)"

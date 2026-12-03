@@ -1,0 +1,27 @@
+# IMD public endpoints and fallback sources
+# All URLs are isolated here and verified before use.
+imd:
+  main_portal:
+    url: "https://mausam.imd.gov.in"
+    verified_on: "2026-12-03"
+  city_weather:
+    url: "https://city.imd.gov.in/citywx/city_weather_test.php"
+    verified_on: "2026-12-03"
+    notes: "Public city weather page; requires station/city ID parameter"
+  warnings_portal:
+    url: "https://mausam.imd.gov.in/imd_latest/contents/subdivisionwise-warning.php"
+    verified_on: "2026-12-03"
+    notes: "Subdivision-wise weather warnings"
+  nowcast_portal:
+    url: "https://mausam.imd.gov.in/imd_latest/contents/stationwise-nowcast-warning.php"
+    verified_on: "2026-12-03"
+    notes: "Station-wise nowcast warnings"
+  cyclone_portal:
+    url: "https://rsmcnewdelhi.imd.gov.in/"
+    verified_on: "2026-12-03"
+    notes: "RSMC New Delhi cyclone bulletins"
+
+fallback:
+  open_meteo:
+    url: "https://api.open-meteo.com/v1/forecast"
+    verified_on: "2026-12-03"

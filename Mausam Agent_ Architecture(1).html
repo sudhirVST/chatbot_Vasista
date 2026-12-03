@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mausam Agent: Architecture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#eef3f5;--panel:#fff;--ink:#12222c;--mute:#546874;--line:#cfdbe1;--llm:#0d6e8c;--llmt:#dff1f6;--code:#2d7a52;--codet:#e0f2e8;--opt:#b0701a;--optt:#fbefd9;--bad:#b03a3a;--badt:#f9e3e3;--hdr:#12222c;--hdrink:#f3f8fa}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e171d;--panel:#16232b;--ink:#e6eff3;--mute:#8ea3ae;--line:#2a3d48;--llm:#5cc3e2;--llmt:#12323f;--code:#6fcf9b;--codet:#143626;--opt:#e5b05a;--optt:#3a2b11;--bad:#ef8a8a;--badt:#3d1c1c;--hdr:#0a1116;--hdrink:#e6eff3}}
+*{box-sizing:border-box}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+code,.m{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.86em}
+code{background:var(--llmt);color:var(--llm);padding:1px 6px;border-radius:5px}
+header{background:var(--hdr);color:var(--hdrink);padding:40px 20px 0}
+.w{max-width:980px;margin:0 auto}
+h1{font:600 clamp(1.9rem,5vw,3rem)/1.1 Fraunces,Georgia,serif;margin:0 0 10px}
+header p{margin:0 0 24px;max-width:60ch;opacity:.8}
+nav{display:flex;gap:4px}
+nav a{padding:10px 20px;border-radius:10px 10px 0 0;color:var(--hdrink);opacity:.65;text-decoration:none;font-weight:500}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:32px 20px 56px}
+section.tab{display:none}section.tab.on{display:block}
+h2{font:600 1.5rem/1.2 Fraunces,Georgia,serif;margin:40px 0 12px}
+h2:first-child{margin-top:0}
+h3{margin:22px 0 8px;font-size:1.05rem}
+p{max-width:72ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.flow{display:flex;flex-direction:column;gap:0;margin:16px 0}
+.n{position:relative;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:22px}
+.n:not(:last-child)::after{content:"";position:absolute;left:28px;bottom:-22px;height:22px;border-left:2px solid var(--mute)}
+.n:not(:last-child)::before{content:"";position:absolute;left:23px;bottom:-24px;border:6px solid transparent;border-top:8px solid var(--mute);border-bottom:0}
+.n b{display:block}.n span{color:var(--mute);font-size:.92rem}
+.n.llm{border-left-color:var(--llm)}.n.code{border-left-color:var(--code)}.n.opt{border-left-color:var(--opt);border-style:dashed;border-left-style:solid}
+.n.bad{border-left-color:var(--bad)}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--mute);margin:8px 0}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:16px 0}
+.step{flex:1 1 130px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;position:relative}
+.step b{display:block;margin:4px 0}.step small{color:var(--mute);display:block;line-height:1.4}
+.step .ico{font-size:1.6rem}
+.step+.step::before{content:"›";position:absolute;left:-12px;top:42%;color:var(--mute);font-size:1.4rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.no{border-color:var(--bad);background:var(--badt)}.yes{border-color:var(--code);background:var(--codet)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:600}
+.pill.l{background:var(--llmt);color:var(--llm)}.pill.c{background:var(--codet);color:var(--code)}.pill.o{background:var(--optt);color:var(--opt)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:.82rem}
+tr:last-child td{border-bottom:0}
+tr.optr td{color:var(--mute);font-style:italic}
+pre{margin:0;overflow-x:auto;padding:18px;background:var(--hdr);color:var(--hdrink);border-radius:12px;font:.8rem/1.55 "IBM Plex Mono",monospace}
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto}
+.tree ul{list-style:none;margin:0;padding-left:22px;border-left:2px solid var(--line)}
+.tree>ul{border:0;padding:0}
+.tree li{margin:8px 0;white-space:nowrap}
+.note{border-left:4px solid var(--llm);background:var(--llmt);padding:12px 16px;border-radius:8px;margin:14px 0;max-width:72ch}
+svg{width:100%;height:auto;display:block}
+svg text{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:13px;fill:var(--ink)}
+footer{text-align:center;color:var(--mute);font-size:.85rem;padding:0 20px 32px}
+</style>
+</head>
+<body>
+<header><div class="w">
+<h1>Mausam Agent</h1>
+<p>A conversational weather and alerts assistant that answers only from India Meteorological Department (IMD) data.</p>
+<nav aria-label="Version"><a href="#simple" data-t="simple">Simple version</a><a href="#technical" data-t="technical">Deep technical version</a></nav>
+</div></header>
+<main><div class="w">
+
+<section class="tab" id="simple">
+<h2>A weather helpdesk, not a single chatbot</h2>
+<p>Agentic AI works toward a goal on its own: it plans steps, uses tools, checks results and adjusts. Mausam Agent splits that work across a small team, and a fact-checker makes sure every number came from IMD.</p>
+
+<h2>One question, start to finish</h2>
+<p>Example: you ask, “What is the weather in Vizag?”</p>
+<div class="row">
+<div class="step"><div class="ico">💬</div><b>Chat window</b><small>You type your question.</small></div>
+<div class="step"><div class="ico">🌉</div><b>The bridge</b><small>Passes it to the server so the browser doesn’t block it.</small></div>
+<div class="step"><div class="ico">🚪</div><b>Front door</b><small>The server receives it and calls the team.</small></div>
+<div class="step"><div class="ico">🛡️</div><b>The bouncer</b><small>Blocks tricks and long text, hides phone and email.</small></div>
+<div class="step"><div class="ico">🧑‍🤝‍🧑</div><b>The team</b><small>Vizag becomes Visakhapatnam; IMD data is fetched; a writer drafts the reply.</small></div>
+<div class="step"><div class="ico">✅</div><b>Fact-checker</b><small>Every number must match IMD.</small></div>
+</div>
+
+<h2>If something goes wrong</h2>
+<div class="two">
+<div class="card yes"><b>The check passes</b><p>Your friendly answer is sent, with numbers straight from IMD.</p></div>
+<div class="card no"><b>The AI is busy or a number doesn’t match</b><p>A safe template writes the reply from the IMD data already fetched. Numbers are never invented.</p></div>
+</div>
+<p>If IMD can’t be reached, a backup source (Open-Meteo) is used. Questions about places outside India are blocked.</p>
+
+<h2>The bridge, in one picture</h2>
+<div class="card">
+<svg viewBox="0 0 760 210" role="img" aria-label="Without the bridge the browser blocks the call; with it the call works">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g style="color:var(--bad)"><text x="10" y="22" style="font-weight:600">Without the bridge</text>
+<rect x="10" y="38" width="200" height="50" rx="10" fill="none" stroke="currentColor"/><text x="110" y="68" text-anchor="middle">Browser (localhost)</text>
+<line x1="210" y1="63" x2="470" y2="63" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="340" y="55" text-anchor="middle">blocked by the browser ✗</text>
+<rect x="470" y="38" width="200" height="50" rx="10" fill="none" stroke="currentColor"/><text x="570" y="68" text-anchor="middle">Server (127.0.0.1)</text></g>
+<g style="color:var(--code)"><text x="10" y="128" style="font-weight:600">With the bridge</text>
+<rect x="10" y="144" width="170" height="50" rx="10" fill="none" stroke="currentColor"/><text x="95" y="174" text-anchor="middle">Browser</text>
+<line x1="180" y1="169" x2="290" y2="169" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<rect x="290" y="144" width="170" height="50" rx="10" fill="none" stroke="currentColor"/><text x="375" y="174" text-anchor="middle">Bridge (same site)</text>
+<line x1="460" y1="169" x2="570" y2="169" stroke="currentColor" stroke-width="2" marker-end="url(#a)"/>
+<rect x="570" y="144" width="170" height="50" rx="10" fill="none" stroke="currentColor"/><text x="655" y="174" text-anchor="middle">Server ✓</text></g>
+</svg></div>
+
+<h2>Memory and speed</h2>
+<p>It remembers your earlier messages. Recent answers are kept briefly so IMD isn’t asked again too soon: current weather 20 minutes, warnings 10 minutes, forecasts 1 hour. Optional AI reviewers can double-check scope, safety, facts and tone; they are off by default for speed.</p>
+</section>
+
+<section class="tab" id="technical">
+<h2>Stack</h2>
+<div class="tw"><table>
+<tr><th>Layer</th><th>Technology</th></tr>
+<tr><td>Backend</td><td>Python 3.14, FastAPI + Uvicorn (<code>127.0.0.1:8000</code>)</td></tr>
+<tr><td>Frontend</td><td>React + Vite (<code>:5173</code>)</td></tr>
+<tr><td>Agents</td><td>Google ADK (<code>google-adk</code>)</td></tr>
+<tr><td>LLM</td><td><code>gemini-2.5-flash</code> via <code>GOOGLE_API_KEY</code>, thinking off (<code>thinking_budget=0</code>)</td></tr>
+<tr><td>Sessions</td><td><code>DatabaseSessionService</code> (SQLite via <code>sqlalchemy</code> + <code>aiosqlite</code>), falls back to <code>InMemorySessionService</code></td></tr>
+<tr><td>Cache</td><td><code>IMDCache</code> on <code>cachetools.TTLCache</code></td></tr>
+</table></div>
+
+<h2>End-to-end pipeline</h2>
+<div class="key"><span><i style="background:var(--llm)"></i>LLM (Gemini)</span><span><i style="background:var(--code)"></i>Pure code</span><span><i style="background:var(--opt)"></i>Optional LLM reviewers</span></div>
+<div class="flow">
+<div class="n"><b>1. React UI <code>:5173</code></b><span><code>POST /api/chat</code>, same-origin</span></div>
+<div class="n"><b>2. Vite proxy <code>/api/*</code></b><span>Strips <code>/api</code>, forwards server-side to <code>:8000</code></span></div>
+<div class="n"><b>3. FastAPI <code>/chat</code></b><span><code>api/server.py</code> calls <code>run_chat_query()</code></span></div>
+<div class="n code"><b>4. Input guard</b><span>Length, Unicode normalisation, rate limit, PII mask, injection regex, non-India block</span></div>
+<div class="n opt"><b>5. Input reviewers (parallel)</b><span>Scope and safety / injection, only if <code>enable_llm_reviewers: true</code></span></div>
+<div class="n llm"><b>6. ADK agents and tools</b><span>Orchestrator, temperature agent, alerts agent, answer composer</span></div>
+<div class="n opt"><b>7. Output reviewers (parallel)</b><span>Grounding, alert severity, tone and footer</span></div>
+<div class="n code"><b>8. Grounding guard or safe fallback</b><span>Every number, alert colour and URL checked against <code>imd_data</code></span></div>
+</div>
+<div class="note">Reviewers are off by default (<code>enable_llm_reviewers: false</code> in <code>config/settings.yaml</code>) to keep latency low.</div>
+
+<h2>Agent composition</h2>
+<div class="tree"><ul>
+<li><b>weather_core_orchestrator</b> <span class="pill l">LLM fast</span> calls <code>location_lookup</code> directly
+<ul>
+<li><b>location_lookup</b> <span class="pill c">no LLM</span> rapidfuzz over 22-city gazetteer, under 5 ms</li>
+<li><b>temperature_agent</b> <span class="pill l">LLM fast</span> calls <code>imd_current_and_forecast</code> (concurrent)
+<ul><li><code>tools/weather_tools.py</code> → <code>tools/imd/</code> (TTLCache + adapters)</li><li><code>tools/open_meteo.py</code> fallback if IMD fails</li></ul></li>
+<li><b>alerts_agent</b> <span class="pill l">LLM fast</span> calls <code>imd_warnings_cap_feed</code>
+<ul><li><code>cityweather_adapter.py</code> scrapes IMD HTML warnings, parses colour codes</li></ul></li>
+</ul></li>
+<li><b>answer_composer</b> <span class="pill l">LLM strong</span> writes the grounded reply from <code>imd_data</code></li>
+</ul></div>
+
+<h2>Why the Vite dev proxy</h2>
+<p>Hostnames <code>localhost</code> and <code>127.0.0.1</code> make two separate origins, so two browser protections apply:</p>
+<div class="two">
+<div class="card"><b>CORS</b><p>Different origins trigger a preflight <code>OPTIONS</code> and an <code>Access-Control-Allow-Origin</code> check.</p></div>
+<div class="card"><b>Private Network Access</b><p>Chrome 94+ and Firefox require <code>Access-Control-Allow-Private-Network: true</code> between private addresses. FastAPI’s <code>CORSMiddleware</code> doesn’t send it, so Chrome silently drops the request with a generic <code>NetworkError</code>.</p></div>
+</div>
+<p>Vite intercepts <code>/api/*</code> on its own origin and forwards to <code>127.0.0.1:8000</code> server-to-server, so the browser sees a same-origin call and the backend is unchanged. Configured under <code>server.proxy</code> in <code>frontend/vite.config.js</code>; it runs only in <code>npm run dev</code>, and production needs an nginx or reverse-proxy rule.</p>
+
+<h2>Where Gemini is used</h2>
+<p>One model family in two slots. All guard layers are deterministic.</p>
+<div class="tw"><table>
+<tr><th>Component</th><th>Role</th><th>Slot</th></tr>
+<tr><td><code>weather_core_orchestrator</code></td><td>Resolve location, route query</td><td>fast</td></tr>
+<tr><td><code>temperature_agent</code></td><td>Choose IMD tool</td><td>fast</td></tr>
+<tr><td><code>alerts_agent</code></td><td>Choose warnings to fetch</td><td>fast</td></tr>
+<tr><td><code>answer_composer</code></td><td>Write final reply</td><td>strong</td></tr>
+<tr class="optr"><td><code>input_scope_intent_reviewer</code></td><td>Scope check (optional)</td><td>fast</td></tr>
+<tr class="optr"><td><code>input_safety_injection_reviewer</code></td><td>Injection check (optional)</td><td>fast</td></tr>
+<tr class="optr"><td><code>output_grounding_reviewer</code></td><td>Fact-check draft (optional)</td><td>fast</td></tr>
+<tr class="optr"><td><code>output_safety_alert_reviewer</code></td><td>Alert severity (optional)</td><td>fast</td></tr>
+<tr class="optr"><td><code>output_tone_clarity_reviewer</code></td><td>Tone and footer (optional)</td><td>fast</td></tr>
+</table></div>
+<div class="note"><code>fast</code> = <code>gemini-2.5-flash</code> (temperature 0) for agents and reviewers. <code>strong</code> = <code>gemini-2.5-flash</code> (temperature 0.2) for the composer. Both point to the same model today; set <code>strong</code> to <code>gemini-2.5-pro</code> for better answers at higher latency.</div>
+
+<h3>Pure code, no LLM</h3>
+<div class="tw"><table>
+<tr><th>Component</th><th>What it does</th></tr>
+<tr><td><code>input_guard.py</code></td><td>Injection regex, length, Unicode normalisation, rate limiter, non-India block</td></tr>
+<tr><td><code>pii.py</code></td><td>Masks phone, email, Aadhaar on input and output</td></tr>
+<tr><td><code>grounding.py</code></td><td>Verifies every number against <code>imd_data</code>; URL allowlist</td></tr>
+<tr><td><code>output_guard.py</code></td><td>Runs grounding, max length, source / IST / URL footer checks</td></tr>
+<tr><td><code>location_lookup.py</code></td><td>Fuzzy match with <code>rapidfuzz</code></td></tr>
+<tr><td><code>IMDCache</code></td><td>In-memory TTL cache</td></tr>
+<tr><td><code>build_safe_fallback()</code></td><td>Template reply from <code>imd_data</code></td></tr>
+</table></div>
+
+<h2>State, memory and caching</h2>
+<div class="tw"><table>
+<tr><th>Item</th><th>Detail</th></tr>
+<tr><td>Session memory</td><td>Multi-turn context in SQLite</td></tr>
+<tr><td><code>session.state["imd_data"]</code></td><td>Exact tool payloads, the source of truth for grounding</td></tr>
+<tr><td>Current weather TTL</td><td>20 minutes</td></tr>
+<tr><td>Warnings TTL</td><td>10 minutes</td></tr>
+<tr><td>Forecast TTL</td><td>1 hour</td></tr>
+</table></div>
+
+<h2>Failure handling</h2>
+<div class="tw"><table>
+<tr><th>Failure</th><th>Behaviour</th></tr>
+<tr><td>Gemini unavailable</td><td><code>build_safe_fallback()</code> answers from fetched <code>imd_data</code></td></tr>
+<tr><td>Number not in <code>imd_data</code></td><td>Safe fallback replaces the draft</td></tr>
+<tr><td>IMD fetch fails</td><td><code>tools/open_meteo.py</code></td></tr>
+<tr><td><code>sqlalchemy</code> missing</td><td><code>InMemorySessionService</code></td></tr>
+</table></div>
+
+<h2>Code map</h2>
+<pre style="white-space:pre">frontend/
+├── src/App.jsx                            React UI (:5173)
+└── vite.config.js                         proxy: strips /api, forwards to :8000
+
+mausam_agent/
+├── api/
+│   └── server.py                          FastAPI (:8000), run_chat_query()
+├── app.py                                 ADK App, _runner, MausamGuardrailPlugin
+├── guardrails/
+│   ├── input_guard.py, pii.py             [no LLM] length, PII, injection, non-India block
+│   └── output_guard.py, grounding.py      [no LLM] number/URL check, safe fallback
+├── agents/
+│   ├── reviewers_input.py                 [LLM x2, optional] scope + safety
+│   ├── orchestrator.py                    [LLM fast] calls location_lookup directly
+│   ├── temperature_agent.py               [LLM fast] imd_current_and_forecast
+│   ├── alerts_agent.py                    [LLM fast] imd_warnings_cap_feed
+│   ├── composer.py                        [LLM strong] final grounded reply
+│   └── reviewers_output.py                [LLM x3, optional] grounding + safety + tone
+├── tools/
+│   ├── location_lookup.py                 [no LLM] rapidfuzz, under 5 ms
+│   ├── weather_tools.py                   routes to tools/imd/
+│   ├── open_meteo.py                      fallback if IMD fails
+│   └── imd/
+│       ├── (TTLCache + adapters)
+│       └── adapters/
+│           └── cityweather_adapter.py     HTML warnings scraper
+└── data/
+    └── gazetteer.csv                      22-city gazetteer
+
+config/
+├── settings.yaml                          models, TTLs, guardrails
+└── sources.yaml                           IMD URLs</pre>
+</section>
+
+</div></main>
+<footer>Mausam Agent prototype · Google ADK, Gemini, FastAPI, React</footer>
+<script>
+(function(){
+var tabs=document.querySelectorAll('section.tab'),links=document.querySelectorAll('nav a');
+function show(){var h=(location.hash||'#simple').slice(1);if(h!=='technical')h='simple';
+tabs.forEach(function(t){t.classList.toggle('on',t.id===h)});
+links.forEach(function(a){if(a.dataset.t===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+window.addEventListener('hashchange',show);show();
+})();
+</script>
+</body>
+</html>

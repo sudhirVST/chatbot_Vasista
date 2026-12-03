@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mausam Agent — Agentic AI Architecture</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 32px 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.9rem; color: #f8fafc; }
+    .tagline { margin: 0; color: var(--muted); font-size: 1rem; }
+    .overview {
+      background: #0c4a6e33;
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 8px;
+      margin-top: 18px;
+    }
+    .overview strong { color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--accent);
+    }
+    ul { margin: 0; padding-left: 18px; }
+    li { margin-bottom: 6px; }
+    code {
+      background: #0f172a;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      color: var(--green);
+    }
+    .flow {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .flow h2 { margin: 0 0 12px; font-size: 1.15rem; color: var(--amber); }
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .step {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+    }
+    .arrow { color: var(--muted); font-weight: bold; }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Mausam Agent — IMD Weather Agentic AI</h1>
+      <p class="tagline">Conversational weather &amp; alerts assistant grounded in India Meteorological Department (IMD) data.</p>
+      <div class="overview">
+        <strong>AI Overview:</strong> Agentic AI is a system that works toward a goal on its own—planning steps,
+        calling tools, checking results, and adjusting its approach without needing a human prompt at every turn.
+      </div>
+    </header>
+
+    <section class="flow">
+      <h2>How It Works (Simple Explanation)</h2>
+      <p style="margin-top:0;color:#cbd5e1;">
+        Think of <strong>Mausam Agent</strong> like a weather helpdesk team rather than a single chatbot:
+      </p>
+      <ul>
+        <li><strong>React UI (The Chat Window):</strong> Where you type your question (<code>localhost:5173</code>).</li>
+        <li><strong>Vite Proxy (The Bridge):</strong> The React dev server forwards <code>/api/*</code> calls to <code>127.0.0.1:8000</code> server-side. This is needed because the browser sees <code>localhost:5173</code> and <code>127.0.0.1:8000</code> as different origins — triggering CORS and Chrome's Private Network Access block — even though both run on the same machine. The proxy makes the request same-origin so the browser's security policies never apply.</li>
+        <li><strong>FastAPI (The Front Door):</strong> Receives your message at <code>/chat</code> (<code>127.0.0.1:8000</code>) and passes it to the AI team.</li>
+        <li><strong>Input Guardrails (The Bouncer):</strong> Blocks overly long or trick questions and masks personal info (phone/email) before the AI sees it.</li>
+        <li><strong>Orchestrator &amp; Specialists (The Team):</strong> One agent fixes city names/typos (like <em>Vizag</em> → <em>Visakhapatnam</em>), another fetches real IMD temperature/alerts, and a writer formats the reply.</li>
+        <li><strong>Output Guardrails (The Fact-Checker):</strong> Verifies every number came from IMD. If Gemini is busy, a safe template answers using the fetched IMD data so numbers are never invented.</li>
+      </ul>
+    </section>
+
+    <section class="flow">
+      <h2>End-to-End Agentic Pipeline</h2>
+      <div class="steps">
+        <div class="step">1. React UI (<code>:5173</code>)</div>
+        <span class="arrow">→</span>
+        <div class="step">2. Vite Proxy <code>/api/*</code></div>
+        <span class="arrow">→</span>
+        <div class="step">3. FastAPI <code>/chat</code> (<code>:8000</code>)</div>
+        <span class="arrow">→</span>
+        <div class="step">4. Layer 1 Input Guard</div>
+        <span class="arrow">→</span>
+        <div class="step">5. Input Reviewers* (Scope &amp; Safety)</div>
+        <span class="arrow">→</span>
+        <div class="step">6. ADK Core Agents + Tools</div>
+        <span class="arrow">→</span>
+        <div class="step">7. Output Reviewers* (Grounding, Safety, Tone)</div>
+        <span class="arrow">→</span>
+        <div class="step">8. Grounding Guard / Safe Fallback</div>
+      </div>
+      <p style="margin:10px 0 0;font-size:0.82rem;color:#94a3b8;">
+        *LLM Reviewers run in parallel when <code>enable_llm_reviewers: true</code> in <code>config/settings.yaml</code> (set to <code>false</code> by default for low latency).
+      </p>
+    </section>
+
+    <section class="flow">
+      <h2>Why the Vite Dev Proxy?</h2>
+      <p style="margin-top:0;color:#cbd5e1;">
+        The frontend (<code>localhost:5173</code>) and backend (<code>127.0.0.1:8000</code>) use different hostnames. Even though both run on the same machine, the browser enforces two separate security policies that block the fetch:
+      </p>
+      <ul style="color:#cbd5e1;">
+        <li>
+          <strong>CORS (Cross-Origin Resource Sharing):</strong>
+          <code>localhost</code> and <code>127.0.0.1</code> are treated as different origins (different hostname string). The browser sends a preflight <code>OPTIONS</code> request and checks for <code>Access-Control-Allow-Origin</code> headers.
+        </li>
+        <li>
+          <strong>Private Network Access — PNA (Chrome 94+ / Firefox):</strong>
+          Both addresses are classified as private network addresses. Chrome's PNA spec blocks cross-origin requests between private addresses unless the server responds with <code>Access-Control-Allow-Private-Network: true</code>. FastAPI's built-in <code>CORSMiddleware</code> does <em>not</em> send this header, so Chrome silently drops the request with a generic <code>NetworkError</code> — even when CORS is correctly configured.
+        </li>
+      </ul>
+      <p style="color:#cbd5e1;">
+        <strong>The proxy solution:</strong> Vite's dev server intercepts all <code>/api/*</code> requests on the browser's own origin (<code>localhost:5173</code>), strips the <code>/api</code> prefix, and forwards them to <code>127.0.0.1:8000</code> as a <strong>server-to-server (Node → FastAPI)</strong> call. The browser only ever sees a same-origin request — no CORS check, no PNA check. Nothing changes on the FastAPI backend.
+      </p>
+      <div class="steps" style="flex-direction:column;align-items:flex-start;gap:6px;">
+        <div style="font-size:0.85rem;color:#94a3b8;margin-bottom:4px;">Without proxy (blocked by browser):</div>
+        <div class="steps">
+          <div class="step" style="border-color:#ef4444;">Browser @ <code>localhost:5173</code></div>
+          <span class="arrow" style="color:#ef4444;">✗</span>
+          <div class="step" style="border-color:#ef4444;">fetch(<code>127.0.0.1:8000/chat</code>) — CORS + PNA block</div>
+        </div>
+        <div style="font-size:0.85rem;color:#94a3b8;margin:8px 0 4px;">With Vite proxy (works in all browsers):</div>
+        <div class="steps">
+          <div class="step" style="border-color:#34d399;">Browser @ <code>localhost:5173</code></div>
+          <span class="arrow" style="color:#34d399;">→</span>
+          <div class="step" style="border-color:#34d399;">fetch(<code>/api/chat</code>) same-origin ✓</div>
+          <span class="arrow" style="color:#34d399;">→</span>
+          <div class="step" style="border-color:#34d399;">Vite (Node) → <code>127.0.0.1:8000/chat</code> ✓</div>
+        </div>
+      </div>
+      <p style="margin:12px 0 0;font-size:0.82rem;color:#94a3b8;">
+        Configured in <code>frontend/vite.config.js</code> under <code>server.proxy</code>. Only active during <code>npm run dev</code>; a production build would use an nginx/reverse-proxy rule instead.
+      </p>
+    </section>
+
+    <section class="flow">
+      <h2>LLM Usage Map — Where Gemini Is (and Is Not) Used</h2>
+      <p style="margin-top:0;color:#cbd5e1;">
+        The app uses <strong>one model family</strong> — <code>gemini-2.5-flash</code> — in two roles configured in <code>config/settings.yaml</code>. The guardrails are <strong>100% deterministic code</strong> — no LLM is involved in any guard layer.
+      </p>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:12px;">
+
+        <!-- LLM agents -->
+        <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:16px;">
+          <div style="color:#34d399;font-weight:600;margin-bottom:10px;">✅ Uses LLM (Gemini 2.5 Flash)</div>
+          <table style="width:100%;font-size:0.82rem;color:#cbd5e1;border-collapse:collapse;">
+            <thead>
+              <tr style="color:#94a3b8;border-bottom:1px solid #334155;">
+                <th style="text-align:left;padding:4px 8px;">Agent / Component</th>
+                <th style="text-align:left;padding:4px 8px;">Role</th>
+                <th style="text-align:left;padding:4px 8px;">Model slot</th>
+                <th style="text-align:left;padding:4px 8px;">Thinking</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>weather_core_orchestrator</code></td>
+                <td style="padding:5px 8px;">Resolves location &amp; routes query</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>temperature_agent</code></td>
+                <td style="padding:5px 8px;">Decides which IMD tool to call</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>alerts_agent</code></td>
+                <td style="padding:5px 8px;">Decides which warnings to fetch</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>answer_composer</code></td>
+                <td style="padding:5px 8px;">Writes final plain-language reply</td>
+                <td style="padding:5px 8px;"><code>strong</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;color:#94a3b8;font-style:italic;">
+                <td style="padding:5px 8px;"><code>input_scope_intent_reviewer</code></td>
+                <td style="padding:5px 8px;">LLM scope check (optional)</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;color:#94a3b8;font-style:italic;">
+                <td style="padding:5px 8px;"><code>input_safety_injection_reviewer</code></td>
+                <td style="padding:5px 8px;">LLM injection check (optional)</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;color:#94a3b8;font-style:italic;">
+                <td style="padding:5px 8px;"><code>output_grounding_reviewer</code></td>
+                <td style="padding:5px 8px;">LLM fact-checks draft (optional)</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;color:#94a3b8;font-style:italic;">
+                <td style="padding:5px 8px;"><code>output_safety_alert_reviewer</code></td>
+                <td style="padding:5px 8px;">LLM alert severity check (optional)</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+              <tr style="color:#94a3b8;font-style:italic;">
+                <td style="padding:5px 8px;"><code>output_tone_clarity_reviewer</code></td>
+                <td style="padding:5px 8px;">LLM tone &amp; footer check (optional)</td>
+                <td style="padding:5px 8px;"><code>fast</code></td>
+                <td style="padding:5px 8px;">OFF (budget=0)</td>
+              </tr>
+            </tbody>
+          </table>
+          <p style="margin:8px 0 0;font-size:0.78rem;color:#94a3b8;font-style:italic;">Rows in grey are optional — only active when <code>enable_llm_reviewers: true</code> in <code>settings.yaml</code>.</p>
+        </div>
+
+        <!-- Non-LLM guardrails -->
+        <div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:16px;">
+          <div style="color:#fbbf24;font-weight:600;margin-bottom:10px;">🚫 No LLM — Pure Code (Deterministic)</div>
+          <table style="width:100%;font-size:0.82rem;color:#cbd5e1;border-collapse:collapse;">
+            <thead>
+              <tr style="color:#94a3b8;border-bottom:1px solid #334155;">
+                <th style="text-align:left;padding:4px 8px;">Component</th>
+                <th style="text-align:left;padding:4px 8px;">What it does</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>input_guard.py</code></td>
+                <td style="padding:5px 8px;">Regex injection patterns, length check, Unicode normalisation, rate limiter, non-India location block</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>pii.py</code></td>
+                <td style="padding:5px 8px;">Regex masking of phone, email, Aadhaar — runs on both input and output</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>grounding.py</code></td>
+                <td style="padding:5px 8px;">Extracts every number from LLM answer and verifies each against <code>imd_data</code>; URL allowlist check</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>output_guard.py</code></td>
+                <td style="padding:5px 8px;">Calls grounding check, enforces max output length, verifies source/IST/URL footer patterns</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>location_lookup.py</code></td>
+                <td style="padding:5px 8px;">Fuzzy-match against 22-city gazetteer CSV using <code>rapidfuzz</code> — no LLM, runs in &lt;5 ms</td>
+              </tr>
+              <tr style="border-bottom:1px solid #1e293b;">
+                <td style="padding:5px 8px;"><code>IMDCache</code></td>
+                <td style="padding:5px 8px;">TTL cache — no LLM, pure in-memory <code>cachetools.TTLCache</code></td>
+              </tr>
+              <tr>
+                <td style="padding:5px 8px;"><code>build_safe_fallback()</code></td>
+                <td style="padding:5px 8px;">Deterministic template: formats <code>imd_data</code> into a reply without calling any LLM</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <div style="margin-top:16px;background:#0c4a6e33;border-left:4px solid #38bdf8;padding:12px 16px;border-radius:8px;font-size:0.85rem;color:#cbd5e1;">
+        <strong style="color:#38bdf8;">Model config in <code>settings.yaml</code>:</strong><br>
+        <code>fast: "gemini-2.5-flash"</code> — used by orchestrator, temperature, alerts agents + all reviewers (temperature=0, thinking_budget=0)<br>
+        <code>strong: "gemini-2.5-flash"</code> — used by answer_composer (temperature=0.2, thinking_budget=0)<br>
+        Both slots currently point to the same model. Set <code>strong</code> to <code>gemini-2.5-pro</code> for higher-quality final answers at the cost of latency.
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Framework &amp; Language</h2>
+        <ul>
+          <li><strong>Language:</strong> Python 3.14 (backend) &amp; JavaScript/React (frontend)</li>
+          <li><strong>Agent Framework:</strong> Google Agent Development Kit (<code>google-adk</code>)</li>
+          <li><strong>LLM:</strong> Google Gemini 2.5 Flash (<code>gemini-2.5-flash</code>) via <code>GOOGLE_API_KEY</code> — thinking disabled for low latency</li>
+          <li><strong>API &amp; UI:</strong> FastAPI + Uvicorn, React + Vite</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Multi-Agent Composition</h2>
+        <ul>
+          <li><strong>Orchestrator:</strong> Resolves location via <code>location_lookup</code> tool directly, then routes to specialists</li>
+          <li><strong>Temperature Agent:</strong> Calls <code>imd_current_and_forecast</code> (concurrent fetch) or individual tools</li>
+          <li><strong>Alerts Agent:</strong> Fetches IMD HTML warnings page and parses colour-coded alerts</li>
+          <li><strong>Answer Composer:</strong> Formats grounded, emoji-rich reply from <code>imd_data</code></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Memory &amp; Caching</h2>
+        <ul>
+          <li><strong>Session Memory:</strong> ADK <code>DatabaseSessionService</code> (SQLite via <code>sqlalchemy</code> + <code>aiosqlite</code>) persists multi-turn context; falls back to <code>InMemorySessionService</code> if <code>sqlalchemy</code> is not installed</li>
+          <li><strong>Shared State:</strong> <code>session.state["imd_data"]</code> stores exact tool payloads for grounding</li>
+          <li><strong>TTL Cache:</strong> <code>IMDCache</code> (<code>cachetools.TTLCache</code>) caches current weather (20m), warnings (10m), and forecasts (1h)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Guardrails (Defence in Depth)</h2>
+        <ul>
+          <li><strong>Input Guard:</strong> Max length, Unicode normalization, rate limiting, PII masking (phone/email/Aadhaar), prompt-injection blocking</li>
+          <li><strong>Output Guard:</strong> Verifies every number &amp; alert colour against <code>imd_data</code>, enforces URL allowlist</li>
+          <li><strong>Safe Fallback:</strong> Deterministic template if Gemini is unavailable or grounding fails</li>
+          <li><strong>Optional LLM Reviewers:</strong> Configurable via <code>enable_llm_reviewers</code></li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="flow">
+      <h2>Code Flow Across Folders</h2>
+      <pre style="margin:0;overflow-x:auto;font-size:0.85rem;line-height:1.5;color:#cbd5e1;background:#0f172a;padding:16px;border-radius:10px;border:1px solid #334155;">
+      frontend/src/App.jsx (React UI :5173)
+        │  POST /api/chat  (same-origin, no CORS)
+        ▼
+      vite.config.js proxy  →  strips /api prefix  →  forwards to :8000
+        │
+        ▼
+      mausam_agent/api/server.py (FastAPI :8000)
+  │  calls run_chat_query()
+  ▼
+mausam_agent/app.py (ADK App + _runner singleton + MausamGuardrailPlugin)
+  ├──► mausam_agent/guardrails/input_guard.py + pii.py   [NO LLM] length, PII, injection, non-India block
+  ├──► mausam_agent/agents/reviewers_input.py            [LLM ×2 — optional] scope + safety reviewers
+  ├──► mausam_agent/agents/orchestrator.py               [LLM fast] calls location_lookup tool directly
+  │      ├──► tools/location_lookup.py + data/gazetteer.csv  [NO LLM] rapidfuzz match, <5ms
+  │      ├──► temperature_agent.py  [LLM fast] calls imd_current_and_forecast (concurrent)
+  │      │      └──► tools/weather_tools.py ──► tools/imd/ (TTLCache + adapters)
+  │      │                                └──► tools/open_meteo.py (fallback, if IMD fails)
+  │      └──► alerts_agent.py  [LLM fast] calls imd_warnings_cap_feed
+  │             └──► tools/imd/adapters/cityweather_adapter.py (HTML scraper)
+  ├──► mausam_agent/agents/composer.py                   [LLM strong] writes final grounded reply
+  ├──► mausam_agent/agents/reviewers_output.py           [LLM ×3 — optional] grounding + safety + tone
+  └──► mausam_agent/guardrails/output_guard.py + grounding.py  [NO LLM] numbers/URLs check or safe fallback
+
+config/settings.yaml &amp; config/sources.yaml               (Models, TTLs, guardrails, IMD URLs)
+      </pre>
+    </section>
+
+    <footer>
+      Mausam Agent Prototype • Built with Google ADK, Gemini, FastAPI, and React
+    </footer>
+  </div>
+</body>
+</html>

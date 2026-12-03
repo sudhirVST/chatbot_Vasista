@@ -1,0 +1,22 @@
+canonical_name,aliases,district,state,subdivision,station_id,lat,lon
+Visakhapatnam,Vizag|Waltair|Vishakhapatnam,Visakhapatnam,Andhra Pradesh,Coastal Andhra Pradesh,43150,17.6868,83.2185
+Vijayawada,Bezawada,NTR,Andhra Pradesh,Coastal Andhra Pradesh,43185,16.5062,80.6480
+Tirupati,Tirumala,Tirupati,Andhra Pradesh,Rayalaseema,43275,13.6288,79.4192
+Hyderabad,Hyd|Secunderabad,Hyderabad,Telangana,Telangana,43128,17.3850,78.4867
+New Delhi,Delhi|NCR|Safdarjung,New Delhi,Delhi,Delhi,42182,28.6139,77.2090
+Mumbai,Bombay|Santacruz|Colaba,Mumbai,Maharashtra,Konkan and Goa,43003,19.0760,72.8777
+Chennai,Madras|Meenambakkam|Nungambakkam,Chennai,Tamil Nadu,Tamil Nadu Puducherry and Karaikal,43279,13.0827,80.2707
+Bengaluru,Bangalore|BLR,Bengaluru Urban,Karnataka,South Interior Karnataka,43295,12.9716,77.5946
+Kolkata,Calcutta|Alipore|Dum Dum,Kolkata,West Bengal,Gangetic West Bengal,42807,22.5726,88.3639
+Pune,Poona,Pune,Maharashtra,Madhya Maharashtra,43063,18.5204,73.8567
+Ahmedabad,Amdavad,Ahmedabad,Gujarat,Gujarat Region,42647,23.0225,72.5714
+Jaipur,Pink City,Jaipur,Rajasthan,East Rajasthan,42348,26.9124,75.7873
+Lucknow,LKO,Lucknow,Uttar Pradesh,East Uttar Pradesh,42369,26.8467,80.9462
+Bhubaneswar,BBSR,Khordha,Odisha,Odisha,42971,20.2961,85.8245
+Guwahati,Gauhati,Kamrup Metropolitan,Assam,Assam and Meghalaya,42410,26.1445,91.7362
+Thiruvananthapuram,Trivandrum,Thiruvananthapuram,Kerala,Kerala and Mahe,43371,8.5241,76.9366
+Patna,PTN,Patna,Bihar,Bihar,42492,25.5941,85.1376
+Bhopal,BPL,Bhopal,Madhya Pradesh,West Madhya Pradesh,42667,23.2599,77.4126
+Chandigarh,IXC,Chandigarh,Chandigarh,Punjab,42103,30.7333,76.7794
+Srinagar,SXR,Srinagar,Jammu and Kashmir,Jammu and Kashmir,42027,34.0837,74.7973
+Coastal Andhra Pradesh,Coastal AP|CAP,Visakhapatnam,Andhra Pradesh,Coastal Andhra Pradesh,43150,17.6868,83.2185
