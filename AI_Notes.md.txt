@@ -1,0 +1,4 @@
+Guidelines
+1. The main intention is to build a simple chatbot with local LLM like Qween and integrate to ERP API.
+2. There may be 1000requests/sec, the local LLM will be moved to AWS server.
+3. Also first document in simple flow of our architecture document in html format in simplest words
